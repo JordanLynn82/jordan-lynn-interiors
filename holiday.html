@@ -223,6 +223,19 @@
     .band-wrap--blush { background: #f1dfd3; }
     .band-wrap--blush .dinner { margin: 0 auto; padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
     .band-wrap--blush + * { margin-top: 4.5rem; }
+
+    /* ---------- Holiday gallery carousel ---------- */
+    .gallery { max-width: 1100px; margin: 2.5rem auto 1rem; padding: 0 1.25rem; position: relative; }
+    .gallery__track { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .gallery__track::-webkit-scrollbar { display: none; }
+    .gallery__slide { flex: 0 0 min(78%, 360px); scroll-snap-align: center; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--sage); }
+    .gallery__slide img, .gallery__slide video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery__btn { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 1px solid #e8e4dc; background: rgba(255,252,247,.92); color: #141414; font-size: 1.25rem; line-height: 1; cursor: pointer; z-index: 2; }
+    .gallery__btn--prev { left: .25rem; } .gallery__btn--next { right: .25rem; }
+    .gallery__dots { display: flex; justify-content: center; gap: .5rem; margin-top: 1rem; }
+    .gallery__dots button { width: 8px; height: 8px; border-radius: 50%; border: 0; padding: 0; background: #e8e4dc; cursor: pointer; }
+    .gallery__dots button.is-active { background: var(--berry); }
+    @media (max-width: 640px) { .gallery__btn { display: none; } }
   </style>
 </head>
 <body class="holiday">
@@ -255,6 +268,19 @@
     <p class="cover__deadline">Book at least one month before your event</p>
     <div class="cover__actions"><a href="#dinner" class="h-btn">Plan Your Dinner</a><a href="#quote" class="h-btn h-btn--ghost">Get a Quote</a></div>
   </div>
+</section>
+
+<!-- HOLIDAY GALLERY CAROUSEL -->
+<section class="gallery" aria-label="Holiday styling gallery">
+  <button class="gallery__btn gallery__btn--prev" type="button" aria-label="Previous">&#8249;</button>
+  <div class="gallery__track">
+    <div class="gallery__slide"><video src="images/holiday/holiday-video.mp4" poster="images/holiday/holiday-video-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Holiday dinner table styled by Jordan Lynn Interiors"></video></div>
+    <div class="gallery__slide"><img src="images/holiday/holiday-1.jpg" alt="Place setting with embroidered linen napkin, wood charger and gold beaded plates" loading="lazy"></div>
+    <div class="gallery__slide"><img src="images/holiday/holiday-2.jpg" alt="Gold tiered stand with grapes and glass punch cups" loading="lazy"></div>
+    <div class="gallery__slide"><img src="images/holiday/holiday-3.jpg" alt="Candlelit holiday table with a Merry Christmas cocktail" loading="lazy"></div>
+  </div>
+  <button class="gallery__btn gallery__btn--next" type="button" aria-label="Next">&#8250;</button>
+  <div class="gallery__dots"></div>
 </section>
 
 <!-- DINNER PARTIES -->
@@ -395,6 +421,19 @@
   </div>
 </footer>
 
+<script>
+(function(){
+  var g=document.querySelector('.gallery'); if(!g) return;
+  var t=g.querySelector('.gallery__track'), slides=[].slice.call(t.children), dots=g.querySelector('.gallery__dots');
+  slides.forEach(function(_,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Slide '+(i+1));b.onclick=function(){go(i)};dots.appendChild(b);});
+  function cur(){if(t.scrollLeft<4)return 0;if(t.scrollLeft+t.clientWidth>=t.scrollWidth-4)return slides.length-1;var c=t.scrollLeft+t.clientWidth/2,best=0,d=1e9;slides.forEach(function(s,i){var m=Math.abs(s.offsetLeft+s.offsetWidth/2-c);if(m<d){d=m;best=i}});return best;}
+  function go(i){i=Math.max(0,Math.min(slides.length-1,i));var s=slides[i];t.scrollTo({left:s.offsetLeft-(t.clientWidth-s.offsetWidth)/2});}
+  function mark(){var c=cur();[].forEach.call(dots.children,function(b,i){b.classList.toggle('is-active',i===c)});}
+  g.querySelector('.gallery__btn--prev').onclick=function(){go(cur()-1)};
+  g.querySelector('.gallery__btn--next').onclick=function(){go(cur()+1)};
+  t.addEventListener('scroll',function(){requestAnimationFrame(mark)});mark();
+})();
+</script>
 <script>
   const toggle = document.querySelector('.nav__toggle');
   const links = document.querySelector('.nav__links');
